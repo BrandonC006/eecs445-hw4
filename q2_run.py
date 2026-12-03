@@ -46,10 +46,17 @@ def main():
         k = num_K[idx]
         print("%d clusters..." % k)
         bestBIC = float("inf")
-        # TODO: Run gmm function 10 times and select the best model for the current value of k,
-        #       storing the BIC value for that model. Use the default num_iter=10 in calling gmm()
-
-    # TODO: Part d: Make a plot to show BIC as function of clusters K
+        for i in range(10):
+            _, _, _, _, currBIC = gmm(trainX, k)
+            if currBIC < bestBIC:
+                bestBIC = currBIC
+        BIC_K[idx] = bestBIC
+    
+    plt.plot(num_K, BIC_K, marker="o")
+    plt.xticks(num_K)
+    plt.xlabel("Number of clusters (K)")
+    plt.ylabel("Best BIC across 10 runs")
+    plt.show()
 
 
 if __name__ == "__main__":

@@ -83,28 +83,46 @@ def gmm(trainX, num_K, num_iter=10, plot=False):
         In this section, you will calculate the values of z(n,k) for all n and
         k according to current values of si2, p and mu
         """
-        # TODO: Implement the E-step by calculating the values of z
-
+        for i in range(N):
+            scores = np.zeros(num_K)
+            for k in range(num_K):
+                density = gaussian(trainX[i], mu[k], si2)
+                scores[k] = p[k, 0] * density
+            z[i, :] = scores / scores.sum()
+            
         """
         M-step
         Compute the GMM parameters from the expressions which you have in the spec
         """
+        counts = z.sum(axis=0)
+        p = (counts / N).reshape(num_K, 1)
 
-        # TODO: Estimate new value of p
+        for k in range(num_K):
+            weighted_sum = np.zeros(D)
+            for i in range(N):
+                weighted_sum += z[i, k] * trainX[i]
+            mu[k] = weighted_sum / counts[k]
 
-        # TODO: Estimate new value for mu's
-
-        # TODO: Estimate new value for sigma^2
+        weighted_sum2 = 0.0
+        for k in range(num_K):
+            for i in range(N):
+                distance2 = np.sum((trainX[i] - mu[k]) ** 2)
+                weighted_sum2 += z[i, k] * distance2
+        si2 = (1 / (N * D)) * weighted_sum2
 
     if plot:
         plt.ioff()
         plt.savefig('visualize_clusters.png')
 
-    # TODO: Compute the expected log-likelihood of data for the optimal parameters computed
     loglikelihood = 0.0
-
-    # TODO: Compute the BIC for the current clustering
-    BIC = None
+    for i in range(N):
+        point_density = 0.0
+        for k in range(num_K):
+            point_density += p[k, 0] * gaussian(trainX[i], mu[k], si2)
+        loglikelihood += np.log(point_density)
+            
+    m = num_K * D + (num_K - 1) + 1
+    BIC = m * np.log(N) - 2 * loglikelihood
 
     return mu, p, z, si2, float(BIC)
 
